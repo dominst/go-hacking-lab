@@ -1,0 +1,20 @@
+services:
+  ssh:
+    build: ./ssh
+    ports:
+      - "22:22"
+
+  web:
+    build: ./web
+    ports:
+      - "80:80"
+
+  db:
+    build: ./db
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin123
