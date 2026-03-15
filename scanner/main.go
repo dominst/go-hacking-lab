@@ -5,10 +5,18 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
+
+// result holds the outcome of scanning a single port.
+type result struct {
+	port   int
+	banner string
+}
 
 // scanPort attempts a TCP connection to host:port.
 // Returns true if the port is open (connection succeeded).
@@ -39,7 +47,6 @@ func grabBanner(host string, port int) string {
 		scanner := bufio.NewScanner(conn)
 		for scanner.Scan() {
 			line := scanner.Text()
-			// Extract the Server header which reveals software and version
 			if strings.HasPrefix(strings.ToLower(line), "server:") {
 				return strings.TrimSpace(line)
 			}
@@ -75,41 +82,56 @@ func main() {
 	host := os.Args[1]
 	fmt.Printf("Scanning %s ...\n\n", host)
 
-	commonPorts := []int{
-		21,   // FTP
-		22,   // SSH
-		23,   // Telnet
-		25,   // SMTP
-		53,   // DNS
-		80,   // HTTP
-		110,  // POP3
-		143,  // IMAP
-		443,  // HTTPS
-		445,  // SMB
-		3306, // MySQL
-		3389, // RDP
-		5432, // PostgreSQL
-		6379, // Redis
-		8080, // HTTP alt
-		8443, // HTTPS alt
+	// Scan all 65535 ports concurrently.
+	// A semaphore (buffered channel) limits how many goroutines run at once
+	// to avoid overwhelming the target or exhausting local file descriptors.
+	const maxConcurrent = 500
+	sem := make(chan struct{}, maxConcurrent)
+
+	var wg sync.WaitGroup
+	results := make(chan result)
+
+	for port := 1; port <= 65535; port++ {
+		wg.Add(1)
+		go func(p int) {
+			defer wg.Done()
+			sem <- struct{}{}        // acquire slot
+			defer func() { <-sem }() // release slot
+
+			if scanPort(host, p) {
+				results <- result{port: p, banner: grabBanner(host, p)}
+			}
+		}(port)
 	}
 
-	openPorts := 0
-	for _, port := range commonPorts {
-		if scanPort(host, port) {
-			banner := grabBanner(host, port)
-			if banner != "" {
-				fmt.Printf("  [OPEN] %-5d  %s\n", port, banner)
-			} else {
-				fmt.Printf("  [OPEN] %d\n", port)
-			}
-			openPorts++
+	// Close the results channel once all goroutines finish
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	// Collect results
+	var open []result
+	for r := range results {
+		open = append(open, r)
+	}
+
+	// Sort by port number for clean output
+	sort.Slice(open, func(i, j int) bool {
+		return open[i].port < open[j].port
+	})
+
+	for _, r := range open {
+		if r.banner != "" {
+			fmt.Printf("  [OPEN] %-5d  %s\n", r.port, r.banner)
+		} else {
+			fmt.Printf("  [OPEN] %d\n", r.port)
 		}
 	}
 
-	if openPorts == 0 {
+	if len(open) == 0 {
 		fmt.Println("  No open ports found.")
 	}
 
-	fmt.Printf("\nDone. %d open port(s) found.\n", openPorts)
+	fmt.Printf("\nDone. %d open port(s) found.\n", len(open))
 }
