@@ -10,12 +10,12 @@ All scanning and testing is done against legal targets — either `scanme.nmap.o
 
 Each stage has its own Docker environment that grows in complexity:
 
-| Stage | Setup | Simulates |
-|---|---|---|
-| 1 — Network Basics | Single container, multiple open services | A misconfigured server |
-| 2 — Reconnaissance | Multi-container Docker network | A small subnet (like home WiFi) |
-| 3 — Active Testing | Web app with login, weak TLS | A real web target |
-| 4 — Full Simulation | Router + web server + DB + admin panel | A full internal network |
+| Stage               | Setup                                    | Simulates                       |
+|---------------------|------------------------------------------|---------------------------------|
+| 1 — Network Basics  | Single container, multiple open services | A misconfigured server          |
+| 2 — Reconnaissance  | Multi-container Docker network           | A small subnet (like home WiFi) |
+| 3 — Active Testing  | Web app with login, weak TLS             | A real web target               |
+| 4 — Full Simulation | Router + web server + DB + admin panel   | A full internal network         |
 
 ```
 # Start the lab for a given stage
@@ -77,11 +77,11 @@ go run scanner/main.go 192.168.1.1      # against your own router
 
 ## Key Concepts Learned
 
-| Concept | Where |
-|---|---|
-| TCP handshake (SYN/SYN-ACK/RST) | `scanner/` |
+| Concept                             | Where      |
+|-------------------------------------|------------|
+| TCP handshake (SYN/SYN-ACK/RST)     | `scanner/` |
 | Port states: open, closed, filtered | `scanner/` |
-| `net.DialTimeout` | `scanner/` |
+| `net.DialTimeout`                   | `scanner/` |
 
 ---
 
