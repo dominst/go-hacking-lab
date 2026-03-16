@@ -43,7 +43,7 @@ go run scanner/main.go 192.168.1.1      # against your own router
 ## Learning Plan
 
 ### Stage 1 — Network Basics (current)
-- [x] TCP port scanner — understand open/closed/filtered ports, TCP handshake
+- [ ] TCP port scanner — understand open/closed/filtered ports, TCP handshake
 - [ ] Concurrent port scanner — goroutines, WaitGroups, scanning all 65535 ports fast
 - [ ] Banner grabbing — read service responses to identify software and versions
 - [ ] **Target** — single Docker container with intentionally exposed services

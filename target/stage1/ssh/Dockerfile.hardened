@@ -1,0 +1,22 @@
+FROM debian:bullseye-slim
+
+# Install the OpenSSH server package
+RUN apt-get update && apt-get install -y openssh-server && rm -rf /var/lib/apt/lists/*
+
+# Create the directory sshd needs to store its runtime PID file
+RUN mkdir /var/run/sshd
+
+# Disable root login — attackers cannot gain full system access even with valid credentials
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config
+
+# Disable password authentication — SSH key required, brute-force is no longer possible
+RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
+
+# No banner — nothing is revealed to unauthenticated connections
+# Note: the SSH protocol version string (SSH-2.0-OpenSSH_x.x) cannot be hidden —
+# it is mandatory per the SSH spec and sent before any config takes effect.
+
+EXPOSE 22
+
+# Start the SSH daemon in the foreground (-D keeps the container alive)
+CMD ["/usr/sbin/sshd", "-D"]

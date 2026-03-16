@@ -1,0 +1,8 @@
+FROM mysql:8.0
+
+# Port is NOT exposed — DB is only reachable by other containers on the internal network.
+# Strong credentials are set via docker-compose.hardened.yml environment variables.
+
+# Copy init.sql into the entrypoint directory.
+# MySQL's official image automatically runs any .sql file placed here on first start.
+COPY init.sql /docker-entrypoint-initdb.d/init.sql

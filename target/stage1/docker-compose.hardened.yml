@@ -1,0 +1,25 @@
+services:
+  ssh:
+    build:
+      context: ./ssh
+      dockerfile: Dockerfile.hardened
+    ports:
+      - "22:22"
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.hardened
+    ports:
+      - "80:80"
+
+  db:
+    build:
+      context: ./db
+      dockerfile: Dockerfile.hardened
+    # No ports — DB is internal only, unreachable from the host
+    environment:
+      MYSQL_ROOT_PASSWORD: str0ng-r00t-p4ssword
+      MYSQL_DATABASE: app
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: str0ng-4dmin-p4ssword

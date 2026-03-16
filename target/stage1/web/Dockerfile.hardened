@@ -1,0 +1,7 @@
+FROM nginx:1.18
+
+# Use the hardened nginx config instead of the default one
+COPY nginx.hardened.conf /etc/nginx/nginx.conf
+COPY html/ /usr/share/nginx/html/
+
+EXPOSE 80
