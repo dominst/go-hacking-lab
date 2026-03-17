@@ -29,8 +29,8 @@ docker compose -f target/stage1/docker-compose.yml down
 
 ## Tools
 
-### `scanner/` — Port Scanner
-Scans a host for open TCP ports. Checks a list of common ports and reports which ones have a service listening.
+### `scanner/` — Port Scanner + Banner Grabber
+Scans all 65535 ports concurrently and grabs service banners on open ports.
 
 ```
 go run scanner/main.go localhost        # against local Docker target
@@ -38,29 +38,49 @@ go run scanner/main.go scanme.nmap.org  # against public legal target
 go run scanner/main.go 192.168.1.1      # against your own router
 ```
 
+### `discover/` — Host Discovery
+Sweeps a subnet to find live hosts via TCP probe.
+
+```
+go run discover/main.go 192.168.1.0/24
+```
+
+### `fuzzer/` — Directory Fuzzer
+Brute-forces paths on a web server using an embedded wordlist.
+
+```
+go run fuzzer/main.go http://localhost
+```
+
+### `headers/` — HTTP Header Analyzer
+Audits a web server's response headers for missing security headers.
+
+```
+go run headers/main.go http://localhost
+```
+
 ---
 
 ## Learning Plan
 
-### Stage 1 — Network Basics (current)
-- [ ] TCP port scanner — understand open/closed/filtered ports, TCP handshake
-- [ ] Concurrent port scanner — goroutines, WaitGroups, scanning all 65535 ports fast
-- [ ] Banner grabbing — read service responses to identify software and versions
-- [ ] **Target** — single Docker container with intentionally exposed services
+### Stage 1 — Network Basics ✓
+- [x] TCP port scanner — understand open/closed/filtered ports, TCP handshake
+- [x] Concurrent port scanner — goroutines, WaitGroups, scanning all 65535 ports fast
+- [x] Banner grabbing — read service responses to identify software and versions
+- [x] **Target** — single Docker container with intentionally exposed services
 
 > Defend: close unnecessary ports, disable version banners, use a firewall
 
-### Stage 2 — Reconnaissance
-- [ ] Network host discovery — ARP/ICMP sweep to find live hosts on a subnet
-- [ ] Per-host scanner — combine host discovery + port scanner into a network mapper
-- [ ] HTTP header analyzer — detect missing security headers, server info leaks
-- [ ] Directory fuzzer — find hidden paths on web servers (like `gobuster`)
+### Stage 2 — Reconnaissance ✓
+- [x] Network host discovery — TCP probe sweep to find live hosts on a subnet
+- [x] HTTP header analyzer — detect missing security headers, server info leaks
+- [x] Directory fuzzer — find hidden paths on web servers (like `gobuster`)
 - [ ] DNS enumerator — subdomain brute-force using Go's `net` package
 - [ ] **Target** — multi-container Docker network simulating a subnet (e.g. `172.28.0.0/24`)
 
 > Defend: add security headers, remove server version headers, restrict directory listing, segment the network
 
-### Stage 3 — Active Testing
+### Stage 3 — Active Testing (current)
 - [ ] Password sprayer — HTTP form brute-force with rate limiting awareness
 - [ ] TLS certificate scanner — find expired/misconfigured certs
 - [ ] Basic reverse shell — understand how C2 (command & control) works
@@ -77,11 +97,16 @@ go run scanner/main.go 192.168.1.1      # against your own router
 
 ## Key Concepts Learned
 
-| Concept                             | Where      |
-|-------------------------------------|------------|
-| TCP handshake (SYN/SYN-ACK/RST)     | `scanner/` |
-| Port states: open, closed, filtered | `scanner/` |
-| `net.DialTimeout`                   | `scanner/` |
+| Concept                             | Where        |
+|-------------------------------------|--------------|
+| TCP handshake (SYN/SYN-ACK/RST)     | `scanner/`   |
+| Port states: open, closed, filtered | `scanner/`   |
+| Banner grabbing                     | `scanner/`   |
+| Goroutines, WaitGroups, semaphores  | `scanner/`   |
+| CIDR range parsing                  | `discover/`  |
+| HTTP security headers               | `headers/`   |
+| Directory enumeration               | `fuzzer/`    |
+| Embedded files (`//go:embed`)       | `fuzzer/`    |
 
 ---
 
