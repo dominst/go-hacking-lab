@@ -59,6 +59,21 @@ Audits a web server's response headers for missing security headers.
 go run headers/main.go http://localhost
 ```
 
+### `sprayer/` — SSH Password Sprayer
+Tries a list of credentials against an SSH service.
+
+```
+go run sprayer/main.go localhost
+```
+
+### `tlsscan/` — TLS Certificate Scanner
+Inspects a TLS certificate for expiry, hostname mismatch, self-signing, weak keys, and downgrade vulnerabilities.
+
+```
+go run tlsscan/main.go localhost
+go run tlsscan/main.go example.com
+```
+
 ---
 
 ## Learning Plan
@@ -81,8 +96,8 @@ go run headers/main.go http://localhost
 > Defend: add security headers, remove server version headers, restrict directory listing, segment the network
 
 ### Stage 3 — Active Testing (current)
-- [ ] Password sprayer — HTTP form brute-force with rate limiting awareness
-- [ ] TLS certificate scanner — find expired/misconfigured certs
+- [x] Password sprayer — SSH brute-force using credentials leaked via directory listing
+- [x] TLS certificate scanner — find expired/misconfigured certs, downgrade vulnerabilities
 - [ ] Basic reverse shell — understand how C2 (command & control) works
 - [ ] **Target** — web app with login form, weak credentials, misconfigured TLS
 
@@ -107,6 +122,9 @@ go run headers/main.go http://localhost
 | HTTP security headers               | `headers/`   |
 | Directory enumeration               | `fuzzer/`    |
 | Embedded files (`//go:embed`)       | `fuzzer/`    |
+| SSH authentication                  | `sprayer/`   |
+| TLS certificate inspection          | `tlsscan/`   |
+| TLS downgrade detection             | `tlsscan/`   |
 
 ---
 

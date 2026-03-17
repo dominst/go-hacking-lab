@@ -1,4 +1,4 @@
-FROM nginx:1.18
+FROM nginx:1.24
 
 # Use the hardened nginx config instead of the default one
 COPY nginx.hardened.conf /etc/nginx/nginx.conf
