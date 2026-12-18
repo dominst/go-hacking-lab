@@ -49,26 +49,67 @@ func main() {
 	// Audit security headers
 	fmt.Println("\n--- Security Audit ---")
 	issues := 0
-	for _, c := range securityHeaders {
-		value := resp.Header.Get(c.header)
-		if value == "" {
-			fmt.Printf("  [MISSING] %s\n", c.header)
-			fmt.Printf("            Risk:    %s\n", c.risk)
-			fmt.Printf("            Fix:     %s: %s\n\n", c.header, c.example)
+	for _, f := range audit(resp.Header) {
+		switch f.kind {
+		case kindMissing:
+			fmt.Printf("  [MISSING] %s\n", f.check.header)
+			fmt.Printf("            Risk:    %s\n", f.check.risk)
+			fmt.Printf("            Fix:     %s: %s\n\n", f.check.header, f.check.example)
 			issues++
-		} else if c.header == "Server" {
-			// Server header present is always a finding — it leaks software info.
-			// A hardened server should omit it entirely or return a generic value.
-			fmt.Printf("  [EXPOSED] %s: %s\n", c.header, value)
-			fmt.Printf("            Risk:    %s\n", c.risk)
+		case kindExposed:
+			fmt.Printf("  [EXPOSED] %s: %s\n", f.check.header, f.value)
+			fmt.Printf("            Risk:    %s\n", f.check.risk)
 			fmt.Printf("            Fix:     Remove or set to a generic value\n\n")
 			issues++
-		} else {
-			fmt.Printf("  [OK]      %s: %s\n", c.header, value)
+		default: // kindOK
+			if f.value == "" {
+				fmt.Printf("  [OK]      %s (not present)\n", f.check.header)
+			} else {
+				fmt.Printf("  [OK]      %s: %s\n", f.check.header, f.value)
+			}
 		}
 	}
 
 	fmt.Printf("Done. %d issue(s) found.\n", issues)
+}
+
+// finding kinds.
+const (
+	kindMissing = "missing"
+	kindExposed = "exposed"
+	kindOK      = "ok"
+)
+
+// finding is the audit result for a single header.
+type finding struct {
+	check check
+	kind  string
+	value string
+}
+
+// audit evaluates response headers against the security-header checklist.
+//
+// The Server header is special: its presence is a finding (it leaks software
+// name and version), while its absence is the desired hardened state. Every
+// other header is a finding when absent.
+func audit(h http.Header) []finding {
+	findings := make([]finding, 0, len(securityHeaders))
+	for _, c := range securityHeaders {
+		value := h.Get(c.header)
+		switch {
+		case c.header == "Server":
+			if value == "" {
+				findings = append(findings, finding{check: c, kind: kindOK})
+			} else {
+				findings = append(findings, finding{check: c, kind: kindExposed, value: value})
+			}
+		case value == "":
+			findings = append(findings, finding{check: c, kind: kindMissing})
+		default:
+			findings = append(findings, finding{check: c, kind: kindOK, value: value})
+		}
+	}
+	return findings
 }
 
 // securityHeaders is the list of headers we audit.

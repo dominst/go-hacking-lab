@@ -1,4 +1,4 @@
-module hacking
+module github.com/dominst/go-hacking-lab
 
 go 1.25.1
 

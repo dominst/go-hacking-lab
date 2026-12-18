@@ -1,8 +1,19 @@
 # Ethical Hacking in Go
 
+[![CI](https://github.com/dominst/go-hacking-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/dominst/go-hacking-lab/actions/workflows/ci.yml)
+
 Learning ethical hacking by building real security tools in Go. Each stage has two sides: **attack** (build the tool) and **defend** (fix the target).
 
 All scanning and testing is done against legal targets — either `scanme.nmap.org` or the local Docker lab in `target/`.
+
+> **Scope:** a personal learning project. Every tool here is pointed only at
+> the bundled Docker lab or at targets that explicitly permit scanning
+> (`scanme.nmap.org`, networks you own). Do not run these against systems you
+> are not authorised to test.
+
+> **How to use this:** work through the stages in order. Each tool ships as a
+> reference implementation you can read, run, and extend — tick the boxes in the
+> learning plan below as you build and understand each one.
 
 ---
 
@@ -78,26 +89,26 @@ go run tlsscan/main.go example.com
 
 ## Learning Plan
 
-### Stage 1 — Network Basics ✓
-- [x] TCP port scanner — understand open/closed/filtered ports, TCP handshake
-- [x] Concurrent port scanner — goroutines, WaitGroups, scanning all 65535 ports fast
-- [x] Banner grabbing — read service responses to identify software and versions
-- [x] **Target** — single Docker container with intentionally exposed services
+### Stage 1 — Network Basics
+- [ ] TCP port scanner — understand open/closed/filtered ports, TCP handshake
+- [ ] Concurrent port scanner — goroutines, WaitGroups, scanning all 65535 ports fast
+- [ ] Banner grabbing — read service responses to identify software and versions
+- [ ] **Target** — single Docker container with intentionally exposed services
 
 > Defend: close unnecessary ports, disable version banners, use a firewall
 
-### Stage 2 — Reconnaissance ✓
-- [x] Network host discovery — TCP probe sweep to find live hosts on a subnet
-- [x] HTTP header analyzer — detect missing security headers, server info leaks
-- [x] Directory fuzzer — find hidden paths on web servers (like `gobuster`)
+### Stage 2 — Reconnaissance
+- [ ] Network host discovery — TCP probe sweep to find live hosts on a subnet
+- [ ] HTTP header analyzer — detect missing security headers, server info leaks
+- [ ] Directory fuzzer — find hidden paths on web servers (like `gobuster`)
 - [ ] DNS enumerator — subdomain brute-force using Go's `net` package
 - [ ] **Target** — multi-container Docker network simulating a subnet (e.g. `172.28.0.0/24`)
 
 > Defend: add security headers, remove server version headers, restrict directory listing, segment the network
 
-### Stage 3 — Active Testing (current)
-- [x] Password sprayer — SSH brute-force using credentials leaked via directory listing
-- [x] TLS certificate scanner — find expired/misconfigured certs, downgrade vulnerabilities
+### Stage 3 — Active Testing
+- [ ] Password sprayer — SSH brute-force using credentials leaked via directory listing
+- [ ] TLS certificate scanner — find expired/misconfigured certs, downgrade vulnerabilities
 - [ ] Basic reverse shell — understand how C2 (command & control) works
 - [ ] **Target** — web app with login form, weak credentials, misconfigured TLS
 
@@ -110,7 +121,7 @@ go run tlsscan/main.go example.com
 
 ---
 
-## Key Concepts Learned
+## Key Concepts
 
 | Concept                             | Where        |
 |-------------------------------------|--------------|
@@ -135,3 +146,20 @@ go run tlsscan/main.go example.com
 - HackTheBox — CTF machines
 - TryHackMe — guided labs
 - PicoCTF — beginner-friendly CTF challenges
+
+---
+
+## Development
+
+```
+go build ./...        # build every tool
+go test ./...         # run the unit tests
+go vet ./...          # static checks
+```
+
+CI (GitHub Actions) runs `gofmt`, `go vet`, `go build`, and `go test -race` on
+every push and pull request.
+
+## License
+
+[MIT](LICENSE)

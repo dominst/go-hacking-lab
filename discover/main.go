@@ -77,15 +77,30 @@ func hosts(cidr string) ([]string, error) {
 		return nil, err
 	}
 
+	networkAddr := ip.Mask(network.Mask)
+	broadcastAddr := broadcast(network)
+
 	var ips []string
 	for ip = ip.Mask(network.Mask); network.Contains(ip); increment(ip) {
-		// Skip network address (first) and broadcast address (last)
-		if ip[len(ip)-1] == 0 || ip[len(ip)-1] == 255 {
+		// Skip the network address (first) and broadcast address (last),
+		// computed from the mask so this is correct for any prefix length.
+		if ip.Equal(networkAddr) || ip.Equal(broadcastAddr) {
 			continue
 		}
 		ips = append(ips, ip.String())
 	}
 	return ips, nil
+}
+
+// broadcast returns the broadcast address of a network: the network address
+// with every host bit set to 1.
+func broadcast(network *net.IPNet) net.IP {
+	ip := network.IP.Mask(network.Mask)
+	b := make(net.IP, len(ip))
+	for i := range ip {
+		b[i] = ip[i] | ^network.Mask[i]
+	}
+	return b
 }
 
 // increment advances an IP address by one.
